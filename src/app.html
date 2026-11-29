@@ -283,6 +283,7 @@ function normalize(s) {
   s.profile = Object.assign(D.defaultProfile(), s.profile);
   const dp = D.defaultProfile();
   D.SLOTS.forEach(x => { s.profile.slots[x.k] = Object.assign({}, dp.slots[x.k], s.profile.slots[x.k]); if (!s.profile.slots[x.k].time) s.profile.slots[x.k].time = x.time; });
+  s.slotOv = s.slotOv || {}; D.applySlots(s.slotOv);
   s.done = s.done || {}; s.portion = s.portion || {}; s.checks = s.checks || {}; s.weights = s.weights || []; s.fav = s.fav || []; s.block = s.block || [];
   return s;
 }
@@ -437,6 +438,11 @@ function recipeBody(r, sc, opts) {
     ${opts.foot || ''}
   </div>`;
 }
+const KINDNAME = { bf: '아침', meal: '식사', snack: '간식' };
+function catBlock(r) {
+  const moved = r.slot !== r.slot0;
+  return `<div class="blk"><h3>분류 <small>${moved ? `기본은 ${KINDNAME[r.slot0]} · 직접 바꿈` : '이 메뉴가 나올 끼니'}</small></h3><div class="seg" role="group" aria-label="분류">${D.KINDS.map(v => `<button type="button" data-cat="${v}" class="${r.slot === v ? 'on' : ''}" aria-pressed="${r.slot === v}">${KINDNAME[v]}${v === 'meal' ? '(점심·저녁)' : ''}</button>`).join('')}</div></div>`;
+}
 function openRecipe(date, slotKey, keep) {
   const x = D.dayMeals(S, date).find(m => m.slot.k === slotKey); if (!x || !x.r) return;
   const done = isDone(date, slotKey);
@@ -446,7 +452,7 @@ function openRecipe(date, slotKey, keep) {
     eb: `${SLOTEN[slotKey]} &nbsp;/&nbsp; ${esc(S.profile.slots[slotKey].time || x.slot.time)} &nbsp;·&nbsp; ${dl(date)}`,
     unit: `기본 1인분 ×${x.sc.f.toFixed(2).replace(/0$/, '')}${x.sc.f > 1 ? ' · 양념은 절반만 늘림' : ''}`,
     portion,
-    foot: `<div style="margin-top:24px"><button class="tb" data-block="${x.r.id}" data-slot="${slotKey}">${I('eyeoff')} 이 메뉴 다시 보지 않기</button></div>`,
+    foot: catBlock(x.r) + `<div style="margin-top:24px"><button class="tb" data-block="${x.r.id}" data-slot="${slotKey}">${I('eyeoff')} 이 메뉴 다시 보지 않기</button></div>`,
   }) + `<div class="dock"><button class="btn o" data-swap="${slotKey}">${I('refresh')} 메뉴 교체</button><button class="btn" data-done="${slotKey}">${done ? I('check') + ' 식사 완료됨' : '식사 완료'}</button></div>`;
   openSheet(html, { kind: 'recipe', date, slotKey });
   if (keep) $('.sh').scrollTop = keep;
@@ -457,7 +463,7 @@ function openBrowse(id) {
   const html = recipeBody(r, sc, {
     eb: `${{ bf: 'Breakfast', meal: 'Lunch · Dinner', snack: 'Snack' }[r.slot]} &nbsp;·&nbsp; 기본 1인분`,
     unit: '기본 1인분',
-    foot: ok ? '' : `<p class="note">${S.block.includes(id) ? '다시 보지 않기로 한 메뉴예요.' : '지금 설정한 조건(제외 재료·도구·시간·식단 스타일)에서는 식단에 나오지 않아요.'}</p>`,
+    foot: catBlock(r) + (ok ? '' : `<p class="note">${S.block.includes(id) ? '다시 보지 않기로 한 메뉴예요.' : '지금 설정한 조건(제외 재료·도구·시간·식단 스타일)에서는 식단에 나오지 않아요.'}</p>`),
   }) + `<div class="dock"><button class="btn${S.fav.includes(id) ? ' o' : ''}" data-fav="${id}">${S.fav.includes(id) ? '즐겨찾기 해제' : '즐겨찾기에 담기'}</button></div>`;
   openSheet(html, { kind: 'browse', id });
 }
@@ -652,6 +658,19 @@ document.addEventListener('click', e => {
   if (d.swap) { const date = sheetCtx && sheetCtx.kind === 'recipe' ? sheetCtx.date : UI.date; openSwap(date, d.swap); return; }
   if (d.reswap !== undefined && sheetCtx) { openSwap(sheetCtx.date, sheetCtx.slotKey); return; }
   if (d.pickr && sheetCtx && sheetCtx.kind === 'swap') { const { date, slotKey } = sheetCtx; doSwap(date, slotKey, d.pickr); closeSheet(); toast(D.R[d.pickr].name + '(으)로 바꿨어요'); rr(); return; }
+  if (d.cat && sheetCtx && (sheetCtx.kind === 'browse' || sheetCtx.kind === 'recipe')) {
+    const id = sheetCtx.kind === 'browse' ? sheetCtx.id : (S.plan[sheetCtx.date] || {})[sheetCtx.slotKey]; const r = D.R[id];
+    if (!r || !D.KINDS.includes(d.cat) || r.slot === d.cat) return;
+    if (d.cat === r.slot0) delete S.slotOv[id]; else S.slotOv[id] = d.cat;
+    D.applySlots(S.slotOv);
+    // 내일부터는 바뀐 분류에 맞게 다시 배정 (오늘·지난 기록은 그대로)
+    const t = today();
+    Object.keys(S.plan).forEach(dt => { if (dt <= t) return; D.SLOTS.forEach(sl => { if (S.plan[dt][sl.k] === id && sl.pool !== r.slot) delete S.plan[dt][sl.k]; }); });
+    grow(); persist();
+    const top = $('.sh').scrollTop;
+    if (sheetCtx.kind === 'recipe') openRecipe(sheetCtx.date, sheetCtx.slotKey, top); else { openBrowse(id); $('.sh').scrollTop = top; }
+    toast(`${KINDNAME[d.cat]} 메뉴로 바꿨어요 · 내일 식단부터 반영돼요`); rr(); return;
+  }
   if (d.portion !== undefined && sheetCtx) { const { date, slotKey } = sheetCtx; const id = S.plan[date][slotKey]; const key = date + '|' + slotKey + '|' + id; if (+d.portion) S.portion[key] = +d.portion; else delete S.portion[key]; persist(); openRecipe(date, slotKey, $('.sh').scrollTop); rr(); return; }
   if (d.fav) {
     const i = S.fav.indexOf(d.fav); if (i >= 0) S.fav.splice(i, 1); else { S.fav.push(d.fav); toast('즐겨찾기에 담았어요 · 더 자주 나와요'); }

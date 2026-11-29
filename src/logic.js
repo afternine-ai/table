@@ -3,9 +3,13 @@
   const ING = G.ING;
   const R = {};
   const LIST = (G.RECIPES || []).map(a => {
-    const r = { id: a[0], slot: a[1], name: a[2], desc: a[3], min: a[4], tools: a[5] ? a[5].split(' ') : [], spicy: !!a[6], main: a[7], sauce: a[8], steps: a[9], tip: a[10], src: a[11] || null };
+    const r = { id: a[0], slot: a[1], slot0: a[1], name: a[2], desc: a[3], min: a[4], tools: a[5] ? a[5].split(' ') : [], spicy: !!a[6], main: a[7], sauce: a[8], steps: a[9], tip: a[10], src: a[11] || null };
     R[r.id] = r; return r;
   });
+
+  // 사용자가 바꾼 분류(아침·식사·간식) 적용 — ov: { 레시피id: 'bf'|'meal'|'snack' }
+  const KINDS = ['bf', 'meal', 'snack'];
+  function applySlots(ov) { LIST.forEach(r => { const v = ov && ov[r.id]; r.slot = KINDS.includes(v) ? v : r.slot0; }); }
 
   const ACT = { none: ['거의 없음', 1.2], light: ['가벼운 운동(주 1~3)', 1.375], mid: ['중간 운동(주 3~5)', 1.55], high: ['고강도 운동(주 6~7)', 1.725] };
   const STYLE = {
@@ -230,5 +234,5 @@
     return groups;
   }
 
-  G.DIET = { R, LIST, ACT, STYLE, PACE, SLOTS, EXCL, TOOLS, defaultProfile, candidates, macros, slotTargets, activeSlots, base, scaled, nutr, eligible, pool, pick, ensurePlan, prune, dayMeals, shopping, SOUP, sideFor, fmtAmt, roundAmt, ds, addDays, recipeTags };
+  G.DIET = { R, LIST, KINDS, applySlots, ACT, STYLE, PACE, SLOTS, EXCL, TOOLS, defaultProfile, candidates, macros, slotTargets, activeSlots, base, scaled, nutr, eligible, pool, pick, ensurePlan, prune, dayMeals, shopping, SOUP, sideFor, fmtAmt, roundAmt, ds, addDays, recipeTags };
 })(globalThis);

@@ -10,7 +10,7 @@ The owner is 이원재 (afternine-ai). Always answer in Korean. The owner only p
     - `src = {n: channel name, u: https link, yt: 11-character YouTube ID}`.
     - When `yt` is present, the app uses the YouTube thumbnail (i.ytimg.com) as the photo and adds a "원본 영상" button to the recipe.
   - `ART_EXTRA` (bottom of recipes_extra.js): illustration spec `'vessel:base | kind count | ...'`. Valid values are listed by `node -e "require('./src/thumbs.js');console.log(THUMB)"`.
-  - `logic.js`: macros, plan, picking, shopping list. Add a stew id to the `SOUP` set to get a rice side automatically.
+  - `logic.js`: macros, plan, picking, shopping list. Users can change a recipe's category in the app (`S.slotOv` → `DIET.applySlots`; the original category is `r.slot0`). Add a stew id to the `SOUP` set to get a rice side automatically.
   - `thumbs.js`: SVG illustrations. `app.html`: UI template. `assets/`: font, icons, photos (photos/<id>.jpg takes priority).
 - `table_app/`: build output (served by GitHub Pages: https://afternine-ai.github.io/table/table_app/). Do not edit directly.
 
