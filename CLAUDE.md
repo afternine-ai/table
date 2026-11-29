@@ -21,6 +21,11 @@ The owner is 이원재 (afternine-ai). Always answer in Korean. The owner only p
 4. Add missing ingredients to `ing.js` (nutrition per 100g or per unit).
 5. `node src/validate.js` must pass. Ranges: meal 240–720 kcal with protein ≥24g; bf 180–450 kcal with ≥11g; snack 80–320 kcal with ≥3g.
 
+## Diet standard (the owner's feedback: "It's starting to feel like ordinary home cooking; stick to the diet keyword")
+- Research: put 다이어트·저탄수·키토·고단백·살 빠지는·식단 in the search query. Only adopt videos whose title or description has that diet context. Do not just tweak ordinary home-cooking, side-dish, or soup recipes.
+- Per serving: meals 300–550 kcal with protein ≥30g; breakfast 150–350 kcal; snacks 80–220 kcal. Aim for carbs ≤25% of calories and sodium ≤1,500mg.
+- Keep fatty cuts, butter, mayo, cheese, and oil to a minimum. Konjac rice is fine as a side.
+
 ## Build and deploy
 ```
 node src/validate.js
