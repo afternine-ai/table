@@ -199,7 +199,7 @@
   }
 
   // 국·찌개는 밥과 함께 — 짜지 않게 먹도록 곁들임 밥을 붙인다 (마이에서 선택)
-  const SOUP = new Set(['m23', 'm25', 'm28', 'm29', 'm39', 'm40', 'm45', 'm50', 'x02']);
+  const SOUP = new Set(['m23', 'm25', 'm28', 'm29', 'm39', 'm40', 'm45', 'm50', 'x02', 'x47', 'x48', 'x49', 'x50', 'x51', 'x52', 'x53']);
   const RICE = { konrice: [['konrice', 1]], rice: [['rice', 100]], none: [] };
   function sideFor(r, p) { return SOUP.has(r.id) ? (RICE[p.soupRice || 'konrice'] || []) : []; }
   function dayMeals(st, date) {
