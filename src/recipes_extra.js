@@ -127,7 +127,7 @@ globalThis.RECIPES = (globalThis.RECIPES || []).concat([
 ]);
 
 // 썸네일 구성(일러스트) — 유튜브 썸네일이 안 보일 때(오프라인 등) 대신 쓰인다
-globalThis.ART_EXTRA = {
+globalThis.ART_EXTRA = Object.assign(globalThis.ART_EXTRA || {}, {
   x01: 'pan:none | tofuScramble 14 | eggScramble 5 | scallion 12 | sesame 16',
   x02: 'pot:red | tofuSlab 5 | tunaFlake 6 | onion 4 | scallion 8 | chili 6',
   x03: 'plate:sauce | tofuCube 10 | eggScramble 6 | paprika 4 | scallion 8',
@@ -151,4 +151,4 @@ globalThis.ART_EXTRA = {
   x21: 'plate:none | omelet 1 | spinachBit 6 | paprika 4 | cheeseMelt 1',
   x22: 'plate:soy | seaweedStrip 4 | tofuSoft 4 | sesame 18',
   x23: 'board:none | bark 5 | sesame 20 | almondCrumb 6',
-};
+});
