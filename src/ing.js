@@ -29,6 +29,7 @@ globalThis.ING = {
   crab:     ['게맛살(크래미)', 'sea', 'g', 95, 8, 13, 1, 850, ['seafood']],
   mackerel: ['고등어(손질, 생물·냉동)', 'sea', 'g', 183, 20, 0, 11, 75, ['seafood']],
   kodari:   ['코다리(손질)', 'sea', 'g', 102, 23, 0, 1, 300, ['seafood']],
+  bugeo:    ['북어채(황태채)', 'sea', 'g', 345, 79, 0, 2, 650, ['seafood']],
   mussel:   ['홍합살(냉동)', 'sea', 'g', 86, 12, 3.7, 2.2, 290, ['seafood']],
 
   // ── 두부·콩
@@ -106,6 +107,7 @@ globalThis.ING = {
   oyster:   ['굴소스', 'sauce', '큰술', 20, 0.5, 4, 0, 820, ['seafood']],
   gochujang:['고추장', 'sauce', '큰술', 40, 0.8, 8.5, 0.3, 480, [], true],
   gochugaru:['고춧가루', 'sauce', '큰술', 18, 0.8, 3, 0.5, 2, [], true],
+  cgj:      ['청국장', 'sauce', 'g', 197, 16.5, 12, 8.5, 1300, ['soy']],
   doenjang: ['된장', 'sauce', '큰술', 30, 2.2, 2.5, 1.2, 750, ['soy'], true],
   sesoil:   ['참기름', 'sauce', '큰술', 117, 0, 0, 13, 0, [], true],
   olive:    ['올리브오일', 'sauce', '큰술', 117, 0, 0, 13, 0, [], true],
